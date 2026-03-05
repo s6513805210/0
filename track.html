@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>ติดตามสถานะเรื่องร้องเรียน</title>
+
+<style>
+
+body{
+font-family:Sarabun;
+background:#0A192F;
+padding:40px;
+}
+
+.container{
+max-width:700px;
+margin:auto;
+background:white;
+padding:40px;
+border-radius:10px;
+}
+
+h1{
+text-align:center;
+color:#FF6200;
+}
+
+input{
+width:100%;
+padding:12px;
+font-size:16px;
+border-radius:8px;
+border:1px solid #ccc;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:10px;
+background:#FF6200;
+color:white;
+border:none;
+border-radius:8px;
+font-size:16px;
+cursor:pointer;
+}
+
+.result{
+margin-top:30px;
+}
+
+.card{
+border:1px solid #ddd;
+padding:20px;
+border-radius:10px;
+margin-bottom:15px;
+}
+
+.status{
+color:#FF6200;
+font-size:20px;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>ติดตามสถานะเรื่องร้องเรียน</h1>
+
+<input id="query" placeholder="กรอก Ticket ID หรือ เบอร์โทรศัพท์">
+
+<button onclick="search()">ตรวจสอบสถานะ</button>
+
+<div class="result" id="result"></div>
+
+<div id="notfound" style="color:red;margin-top:20px;"></div>
+
+</div>
+
+<script>
+
+function search(){
+
+var q=document.getElementById("query").value;
+
+google.script.run.withSuccessHandler(function(res){
+
+var box=document.getElementById("result");
+box.innerHTML="";
+
+if(res.found){
+
+res.data.forEach(function(item){
+
+box.innerHTML+=`
+
+<div class="card">
+
+<p><b>Ticket :</b> ${item.ticket}</p>
+<p><b>เบอร์โทร :</b> ${item.phone}</p>
+
+<p class="status">${item.status}</p>
+
+<p><b>ขั้นตอน :</b> ${item.step}</p>
+<p><b>ผู้รับผิดชอบ :</b> ${item.officer}</p>
+<p><b>อัพเดท :</b> ${item.time}</p>
+
+<p><b>หมายเหตุ :</b> ${item.note}</p>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("notfound").innerText="";
+
+}else{
+
+document.getElementById("notfound").innerText="ไม่พบข้อมูล";
+
+}
+
+}).searchComplaint(q);
+
+}
+
+</script>
+
+</body>
+</html>
